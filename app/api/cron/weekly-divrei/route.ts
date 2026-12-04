@@ -73,6 +73,8 @@ export async function GET(req: NextRequest) {
   const resend = req.nextUrl.searchParams.get("resend") === "true";
   // trigger=publish — הופעל מפרסום דבר תורה (lib/trigger-weekly-divrei.ts)
   const fromPublish = req.nextUrl.searchParams.get("trigger") === "publish";
+  // group=parasha — כופה בחירת הפרשה כשחג ושבת חלים באותו יום (שבת חנוכה)
+  const onlyGroup = req.nextUrl.searchParams.get("group") ?? undefined;
   const now = dateParam ? new Date(dateParam) : new Date();
 
   const channels: Channel[] =
@@ -91,10 +93,10 @@ export async function GET(req: NextRequest) {
   });
 
   try {
-    let event = getEventInWindow(now, WINDOW_MIN, WINDOW_MAX);
+    let event = getEventInWindow(now, WINDOW_MIN, WINDOW_MAX, onlyGroup);
     let late = false;
     if (!event) {
-      event = getEventInWindow(now, fromPublish ? PUBLISH_WINDOW_MIN : LATE_WINDOW_MIN, WINDOW_MIN);
+      event = getEventInWindow(now, fromPublish ? PUBLISH_WINDOW_MIN : LATE_WINDOW_MIN, WINDOW_MIN, onlyGroup);
       late = event !== null;
     }
 

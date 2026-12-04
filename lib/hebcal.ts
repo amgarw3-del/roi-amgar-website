@@ -97,7 +97,12 @@ function classifyEvent(ev: Event): { group: EventGroup; eventKey: string; nameHe
  * החזרת האירוע המשמעותי הבא בטווח שעות מ-now.
  * מטרה: לזהות אירוע שב-29-31 שעות מעכשיו (חלון cron).
  */
-export function getEventInWindow(now: Date, windowHoursMin: number, windowHoursMax: number): NextEvent | null {
+export function getEventInWindow(
+  now: Date,
+  windowHoursMin: number,
+  windowHoursMax: number,
+  onlyGroup?: string
+): NextEvent | null {
   const windowStart = new Date(now.getTime() + windowHoursMin * 3600 * 1000);
   const windowEnd = new Date(now.getTime() + windowHoursMax * 3600 * 1000);
 
@@ -123,6 +128,10 @@ export function getEventInWindow(now: Date, windowHoursMin: number, windowHoursM
     if (evDate < windowStart || evDate > windowEnd) continue;
 
     const f = ev.getFlags();
+
+    // onlyGroup — בחירה מפורשת של סוג אירוע (למשל שבת חנוכה: פרשה מול חנוכה באותו יום)
+    if (onlyGroup === "parasha" && !(f & flags.PARSHA_HASHAVUA)) continue;
+    if (onlyGroup && onlyGroup !== "parasha" && f & flags.PARSHA_HASHAVUA) continue;
 
     // פרשת השבוע — נשלח רק לפי סוף שבוע (חמישי-שישי)
     if (f & flags.PARSHA_HASHAVUA) {
