@@ -84,6 +84,23 @@ export async function GET(req: NextRequest) {
       ? ["whatsapp"]
       : ["email", "whatsapp"];
 
+  // שבת שחלה בחג (למשל שבת חנוכה): שתי הודעות נפרדות — אחת לחג ואחת לפרשה
+  if (!onlyGroup) {
+    const pick = (g: string) =>
+      getEventInWindow(now, WINDOW_MIN, WINDOW_MAX, g) ??
+      getEventInWindow(now, fromPublish ? PUBLISH_WINDOW_MIN : LATE_WINDOW_MIN, WINDOW_MIN, g);
+    if (pick("parasha") && pick("holiday")) {
+      const results: unknown[] = [];
+      for (const g of ["holiday", "parasha"]) {
+        const u = new URL(req.nextUrl.toString());
+        u.searchParams.set("group", g);
+        const r = await GET(new NextRequest(u, { headers: req.headers }));
+        results.push({ group: g, ...(await r.json()) });
+      }
+      return NextResponse.json({ status: "multi", results });
+    }
+  }
+
   const sanity = createClient({
     projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID!,
     dataset: process.env.NEXT_PUBLIC_SANITY_DATASET ?? "production",
