@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
   if (!hubAuthorized(req)) return NextResponse.json({ ok: false }, { status: 401 });
   const now = new Date();
   const checks: unknown[] = [];
-  const lines: { text: string; level?: string; href?: string }[] = [];
+  const lines: { text: string; level?: string; href?: string; header?: boolean }[] = [];
 
   const parasha = getEventInWindow(now, 0, 336, "parasha");
   const holiday = getEventInWindow(now, 0, 336, "holiday");
@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
     const level = all.length ? "ok" : hours <= 54 ? "error" : hours <= 96 ? "warn" : "ok";
     checks.push({ key, label: `דבר תורה ל${ev.nameHebrew}`, level,
       detail: all.length ? `${all.length} מוכנים, ${all.length - unsent.length} נשלחו` : `אין עדיין (בעוד ${hours} שעות)` });
-    lines.push({ text: `${ev.nameHebrew} — בעוד ${hours} שעות`, level: "header" });
+    lines.push({ text: `${ev.nameHebrew} — בעוד ${hours} שעות`, header: true });
     all.forEach(d => lines.push({ text: `${d.title}${d.lastSentAt ? " ✓ נשלח" : ""}` }));
   }
 
