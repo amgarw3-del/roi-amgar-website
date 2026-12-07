@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { withHeartbeat } from "@/lib/hub";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -128,7 +129,7 @@ async function sendAlertEmail(result: CheckResult) {
   });
 }
 
-export async function GET(req: NextRequest) {
+async function handle(req: NextRequest) {
   // אימות — מקבל גם Vercel Cron header וגם Bearer token ידני
   const isVercelCron = req.headers.get("user-agent")?.includes("vercel-cron");
   const bearer = req.headers.get("authorization")?.replace("Bearer ", "");
@@ -169,3 +170,5 @@ export async function GET(req: NextRequest) {
       : "שני המקורות נכשלו — נדרש טיפול דחוף",
   });
 }
+
+export const GET = withHeartbeat("youtube-health", handle);

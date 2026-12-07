@@ -5,6 +5,7 @@ import { fetchYouTubeVideos } from "@/lib/youtube";
 import { fetchTranscriptInnerTube } from "@/lib/youtube/innertube-transcript";
 import { generateDvarTora } from "@/lib/generate-dvar-tora";
 import { sendDvarToraForApproval } from "@/lib/send-email";
+import { withHeartbeat } from "@/lib/hub";
 
 export const dynamic = "force-dynamic";
 
@@ -69,7 +70,7 @@ async function saveDraftToSanity(
   });
 }
 
-export async function GET(req: NextRequest) {
+async function handle(req: NextRequest) {
   const secret = req.headers.get("authorization")?.replace("Bearer ", "");
   if (secret !== process.env.CRON_SECRET) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -135,3 +136,5 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
+
+export const GET = withHeartbeat("generate-divrei-tora", handle);

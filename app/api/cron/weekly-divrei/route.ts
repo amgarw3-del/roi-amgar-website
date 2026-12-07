@@ -31,6 +31,7 @@ import { getGreeting } from "@/lib/greeting";
 import { sendDivarToraMessage, sendWhatsAppText } from "@/lib/whatsapp-sender";
 import { sendGreenDivarTora, sendGreenText, checkGreenStatus } from "@/lib/whatsapp-green-api";
 import { sendWeeklyDvarEmail, sendMissingDvarAlert } from "@/lib/send-email";
+import { withHeartbeat } from "@/lib/hub";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -60,7 +61,7 @@ async function greenState(): Promise<{ ok: boolean; state: string } | null> {
   }
 }
 
-export async function GET(req: NextRequest) {
+async function handle(req: NextRequest) {
   const secret = req.headers.get("authorization")?.replace("Bearer ", "");
   if (secret !== process.env.CRON_SECRET) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -94,7 +95,7 @@ export async function GET(req: NextRequest) {
       for (const g of ["holiday", "parasha"]) {
         const u = new URL(req.nextUrl.toString());
         u.searchParams.set("group", g);
-        const r = await GET(new NextRequest(u, { headers: req.headers }));
+        const r = await handle(new NextRequest(u, { headers: req.headers }));
         results.push({ group: g, ...(await r.json()) });
       }
       return NextResponse.json({ status: "multi", results });
@@ -417,3 +418,5 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
+
+export const GET = withHeartbeat("weekly-divrei", handle);

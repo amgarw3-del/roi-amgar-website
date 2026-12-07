@@ -19,6 +19,7 @@ import { createClient } from "@sanity/client";
 import { fetchLatestUploadsWithDesc } from "@/lib/youtube/rss";
 import { extractSentence, buildVideoMessage } from "@/lib/youtube-message-builder";
 import { sendGreenText } from "@/lib/whatsapp-green-api";
+import { withHeartbeat } from "@/lib/hub";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -37,7 +38,7 @@ function israelHour(): number {
   );
 }
 
-export async function GET(req: NextRequest) {
+async function handle(req: NextRequest) {
   const secret = req.headers.get("authorization")?.replace("Bearer ", "");
   if (secret !== process.env.CRON_SECRET) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -210,3 +211,5 @@ async function saveScanStatus(
     });
   }
 }
+
+export const GET = withHeartbeat("youtube-notify", handle);

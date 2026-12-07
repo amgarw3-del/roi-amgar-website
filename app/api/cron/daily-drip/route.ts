@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@sanity/client";
 import { sendDvarToraForApproval } from "@/lib/send-email";
+import { withHeartbeat } from "@/lib/hub";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +10,7 @@ const BASE_URL =
   `https://${process.env.VERCEL_URL}` ||
   "http://localhost:3000";
 
-export async function GET(req: NextRequest) {
+async function handle(req: NextRequest) {
   const secret = req.headers.get("authorization")?.replace("Bearer ", "");
   if (secret !== process.env.CRON_SECRET) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -65,3 +66,5 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
+
+export const GET = withHeartbeat("daily-drip", handle);
