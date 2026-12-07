@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { adminClient } from "@/sanity/client";
-import { getNextEvent } from "@/lib/hebcal";
+import { getEventInWindow } from "@/lib/hebcal";
 import { findAllDivreiTora, filterUnsent } from "@/lib/divrei-matcher";
 import { checkGreenStatus } from "@/lib/whatsapp-green-api";
 import { hubAuthorized } from "@/lib/hub";
@@ -14,15 +14,21 @@ export async function GET(req: NextRequest) {
   const checks: unknown[] = [];
   const lines: { text: string; level?: string; href?: string }[] = [];
 
-  const ev = getNextEvent(now, 14);
-  if (ev) {
+  const parasha = getEventInWindow(now, 0, 336, "parasha");
+  const holiday = getEventInWindow(now, 0, 336, "holiday");
+  const events = [
+    { ev: parasha, key: "next-parasha" },
+    { ev: holiday && parasha && holiday.eventKey === parasha.eventKey ? null : holiday, key: "next-holiday" },
+  ];
+  for (const { ev, key } of events) {
+    if (!ev) continue;
     const all = await findAllDivreiTora(adminClient, { group: ev.group, searchHints: ev.searchHints });
     const unsent = filterUnsent(all, {});
     const hours = Math.round(ev.hoursUntil);
     const level = all.length ? "ok" : hours <= 54 ? "error" : hours <= 96 ? "warn" : "ok";
-    checks.push({ key: "next-event", label: `דבר תורה ל${ev.nameHebrew}`, level,
+    checks.push({ key, label: `דבר תורה ל${ev.nameHebrew}`, level,
       detail: all.length ? `${all.length} מוכנים, ${all.length - unsent.length} נשלחו` : `אין עדיין (בעוד ${hours} שעות)` });
-    lines.push({ text: `${ev.nameHebrew} — בעוד ${hours} שעות` });
+    lines.push({ text: `${ev.nameHebrew} — בעוד ${hours} שעות`, level: "header" });
     all.forEach(d => lines.push({ text: `${d.title}${d.lastSentAt ? " ✓ נשלח" : ""}` }));
   }
 
