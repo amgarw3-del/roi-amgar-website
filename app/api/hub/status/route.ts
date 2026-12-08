@@ -34,7 +34,9 @@ export async function GET(req: NextRequest) {
 
   try {
     const g = await checkGreenStatus();
-    checks.push({ key: "whatsapp", label: "וואטסאפ (Green API)", level: g.ok ? "ok" : "error", detail: g.ok ? undefined : `מצב: ${g.state}` });
+    // No parseable state (e.g. rate-limited when another system checked the same instance) is not proof of a disconnect.
+    const noAnswer = !g.state || g.state === "unknown";
+    checks.push({ key: "whatsapp", label: "וואטסאפ (Green API)", level: g.ok ? "ok" : noAnswer ? "unknown" : "error", detail: g.ok ? undefined : noAnswer ? "לא התקבלה תשובה מ-Green API" : `מצב: ${g.state}` });
   } catch (e) {
     checks.push({ key: "whatsapp", label: "וואטסאפ (Green API)", level: "unknown", detail: e instanceof Error ? e.message : "לא מוגדר" });
   }
