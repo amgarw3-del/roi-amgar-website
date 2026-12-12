@@ -22,6 +22,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { cronAuthorized } from "@/lib/cron-auth";
 import { createClient } from "@sanity/client";
 import { getEventInWindow } from "@/lib/hebcal";
 import { findAllDivreiTora, filterUnsent, markAsSent, ensureShortId } from "@/lib/divrei-matcher";
@@ -62,8 +63,7 @@ async function greenState(): Promise<{ ok: boolean; state: string } | null> {
 }
 
 async function handle(req: NextRequest) {
-  const secret = req.headers.get("authorization")?.replace("Bearer ", "");
-  if (secret !== process.env.CRON_SECRET) {
+  if (!cronAuthorized(req)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

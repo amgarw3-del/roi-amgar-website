@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { cronAuthorized } from "@/lib/cron-auth";
 import { createClient } from "@sanity/client";
 import { sendDvarToraForApproval } from "@/lib/send-email";
 import { withHeartbeat } from "@/lib/hub";
@@ -11,8 +12,7 @@ const BASE_URL =
   "http://localhost:3000";
 
 async function handle(req: NextRequest) {
-  const secret = req.headers.get("authorization")?.replace("Bearer ", "");
-  if (secret !== process.env.CRON_SECRET) {
+  if (!cronAuthorized(req)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

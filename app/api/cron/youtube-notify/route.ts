@@ -15,6 +15,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { cronAuthorized } from "@/lib/cron-auth";
 import { createClient } from "@sanity/client";
 import { fetchLatestUploadsWithDesc } from "@/lib/youtube/rss";
 import { extractSentence, buildVideoMessage } from "@/lib/youtube-message-builder";
@@ -39,8 +40,7 @@ function israelHour(): number {
 }
 
 async function handle(req: NextRequest) {
-  const secret = req.headers.get("authorization")?.replace("Bearer ", "");
-  if (secret !== process.env.CRON_SECRET) {
+  if (!cronAuthorized(req)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

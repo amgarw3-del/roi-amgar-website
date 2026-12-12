@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { cronAuthorized } from "@/lib/cron-auth";
 import { YoutubeTranscript } from "youtube-transcript";
 import { createClient, SanityClient } from "@sanity/client";
 import { fetchYouTubeVideos } from "@/lib/youtube";
@@ -71,8 +72,7 @@ async function saveDraftToSanity(
 }
 
 async function handle(req: NextRequest) {
-  const secret = req.headers.get("authorization")?.replace("Bearer ", "");
-  if (secret !== process.env.CRON_SECRET) {
+  if (!cronAuthorized(req)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

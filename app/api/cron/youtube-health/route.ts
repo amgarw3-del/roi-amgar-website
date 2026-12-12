@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { cronAuthorized } from "@/lib/cron-auth";
 import nodemailer from "nodemailer";
 import { withHeartbeat } from "@/lib/hub";
 
@@ -130,11 +131,8 @@ async function sendAlertEmail(result: CheckResult) {
 }
 
 async function handle(req: NextRequest) {
-  // אימות — מקבל גם Vercel Cron header וגם Bearer token ידני
-  const isVercelCron = req.headers.get("user-agent")?.includes("vercel-cron");
-  const bearer = req.headers.get("authorization")?.replace("Bearer ", "");
-  const isAuthorized = isVercelCron || bearer === process.env.CRON_SECRET;
-  if (!isAuthorized) {
+  // אימות: רק Bearer CRON_SECRET (גם Vercel Cron שולח אותו). user-agent אפשר לזייף.
+  if (!cronAuthorized(req)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
