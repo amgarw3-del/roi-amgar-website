@@ -1,6 +1,7 @@
 import { client, queries } from "@/sanity/client";
 import TestimonialCard from "@/components/lectures/TestimonialCard";
 import GalleryGrid from "@/components/lectures/GalleryGrid";
+import ChuppahVideo from "@/components/ChuppahVideo";
 import { buildWeddingInquiryUrl } from "@/lib/whatsapp";
 import { Heart, Music, BookOpen, Clock, MapPin, GraduationCap } from "lucide-react";
 import type { Metadata } from "next";
@@ -21,6 +22,15 @@ const qualities = [
   { icon: MapPin, label: "כיסוי ארצי", desc: "מגיע לכל מקום בארץ" },
   { icon: GraduationCap, label: "הדרכת חתנים", desc: "מדריך חתנים מוסמך" },
 ];
+
+// המלצה פומבית מאתר "מתחתנים למען מתחתנים", בנוסח המקורי (שירות: 10/12/2026)
+const featuredReview = {
+  quote:
+    "כבר שסגרתי את התאריך ידעתי שרועי הוא זה שיקדש את בעלי ואותי בחופה, חייבת לציין שלאורך כל התהליך רועי הקשיב, הקדיש זמן לשבת על הפרטים של החופה שרצינו, גם במהלך החופה כל מה שביקשנו היה, הוא גם הגיע עם הצעות לפי מה שהספיק להכיר אותנו וחשב שיכול להתאים, ליווה אותנו בתהליך מול צהר הקשיב וכיבד כל בקשה שלנו ממליצה בחום !",
+  name: "אופל",
+  date: "דצמבר 2026",
+  url: "https://www.mit4mit.co.il/reviews/6b1ea7d7eeee0dfa2189cc0d",
+};
 
 export default async function HupotPage() {
   const [gallery, testimonials] = await Promise.all([
@@ -82,6 +92,41 @@ export default async function HupotPage() {
               </a>
             )}
           </div>
+        </div>
+      </section>
+
+      {/* סרטון והמלצה אחרונה */}
+      <section className="container">
+        <div className="mx-auto grid py-12 md:py-16 max-w-4xl items-center gap-10 md:grid-cols-2">
+          <ChuppahVideo />
+          <figure>
+            <h2
+              className="mb-5 text-2xl font-bold md:text-3xl"
+              style={{ color: "var(--color-navy)" }}
+            >
+              מתכננים את החופה ביחד
+            </h2>
+            <blockquote
+              cite={featuredReview.url}
+              className="border-r-4 pr-5 text-lg leading-relaxed text-gray-800"
+              style={{ borderColor: "var(--color-ochre)" }}
+            >
+              &quot;{featuredReview.quote}&quot;
+            </blockquote>
+            <figcaption className="mt-4 pr-6">
+              <div className="font-bold" style={{ color: "var(--color-navy)" }}>
+                {featuredReview.name}, {featuredReview.date}
+              </div>
+              <a
+                href={featuredReview.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-gray-600 underline"
+              >
+                מתוך האתר מתחתנים למען מתחתנים
+              </a>
+            </figcaption>
+          </figure>
         </div>
       </section>
 
