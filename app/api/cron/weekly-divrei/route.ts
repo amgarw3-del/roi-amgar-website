@@ -5,6 +5,8 @@
  *   - GitHub Actions כל שעה (בפועל רק כל 6-8 שעות!)
  *   - Vercel Cron יומי 03:00 UTC (vercel.json) — נופל תמיד בחלון הראשי וגם בחלון המאוחר
  *   - מיד אחרי פרסום דבר תורה (?trigger=publish)
+ * לא שולח כל עוד יש טיוטות לאותו אירוע (status "waiting-approval") — כך יוצאת הודעה אחת
+ * עם כל דברי התורה, ברגע שהאחרון אושר. תזכורת: app/api/cron/divrei-reminder.
  * אם יש אירוע יהודי בעוד 42-54 שעות (או 14-42 — חלון מאוחר לתוכן שפורסם באיחור):
  *   1. שולף את כל דברי התורה המתאימים מ-Sanity
  *   2. יוצר/מאחזר תמונת אירוע (Pollinations.ai, cached)
@@ -134,6 +136,27 @@ async function handle(req: NextRequest) {
 
     // מסנן לאלה שעוד לא נשלחו (resend=true → כולם, לשליחה ידנית)
     const divarList = filterUnsent(allMatching, { resend });
+
+    // === הודעה אחת בלבד: לא שולחים כל עוד נשארו טיוטות לאירוע הזה ===
+    // הרב מאשר (מפרסם) את דברי התורה אחד-אחד. כל פרסום מפעיל את הקרון, אבל
+    // ההודעה יוצאת רק כשהטיוטה האחרונה של האירוע פורסמה — עם כל דברי התורה יחד.
+    // אם עד שעת התזכורת עדיין יש טיוטות — /api/cron/divrei-reminder שולח תזכורת.
+    if (!resend) {
+      const pendingDrafts = await findAllDivreiTora(sanity, {
+        group: event.group,
+        searchHints: event.searchHints,
+        status: "draft",
+      });
+      if (pendingDrafts.length > 0) {
+        return NextResponse.json({
+          status: "waiting-approval",
+          message: "יש טיוטות שעוד לא אושרו — ההודעה תצא אחרי שכולן יפורסמו",
+          event: event.nameHebrew,
+          pendingDrafts: pendingDrafts.map((d) => d.title),
+          publishedUnsent: divarList.length,
+        });
+      }
+    }
 
     // חלון מאוחר בלי תוכן — ההתראה כבר נשלחה (או תישלח) בחלון הראשי.
     // הפעלה מפרסום של דבר תורה לאירוע אחר — לא שולחים התראת "חסר תוכן" (זה תפקיד הקרון).
