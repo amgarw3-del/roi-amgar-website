@@ -52,16 +52,18 @@ export async function findAllDivreiTora(
   params: {
     group: EventGroup;
     searchHints: string[];
+    /** "published" (ברירת מחדל) או "draft" — לבדיקה אם נשארו טיוטות שממתינות לאישור */
+    status?: "published" | "draft";
   }
 ): Promise<MatchedDivarTora[]> {
-  const { group, searchHints } = params;
+  const { group, searchHints, status = "published" } = params;
 
   // שולף את כל דברי התורה בקבוצה (parasha/moed/...) עם נתוני התיוג שלהם.
   // ההתאמה לשם האירוע נעשית ב-JS למטה עם נרמול.
   const query = `
     *[
       _type == "divarTora" &&
-      status == "published" &&
+      status == $status &&
       count(subTopics[@->group == $group]) > 0
     ] | order(coalesce(lastSentAt, "1970-01-01") asc, publishedAt desc) {
       _id,
@@ -83,7 +85,7 @@ export async function findAllDivreiTora(
     searchKeywords?: (string | null)[];
   };
 
-  const rows = (await sanity.fetch<Row[]>(query, { group })) ?? [];
+  const rows = (await sanity.fetch<Row[]>(query, { group, status })) ?? [];
 
   const normHints = new Set(searchHints.map(normalizeHebrewName).filter(Boolean));
 
