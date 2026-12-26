@@ -18,7 +18,7 @@ const frankRuhl = Frank_Ruhl_Libre({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://haravroiamgar.com"),
+  metadataBase: new URL("https://www.haravroiamgar.com"),
   title: {
     default: "הרב רועי אמגר | תורה לחיים",
     template: "%s | הרב רועי אמגר",
@@ -42,7 +42,8 @@ export const metadata: Metadata = {
     card: "summary_large_image",
   },
   alternates: {
-    canonical: "/",
+    // "./" = הכתובת של העמוד הנוכחי, כך שכל עמוד מצביע על עצמו
+    canonical: "./",
   },
 };
 
@@ -52,6 +53,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
+  const adsId = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID?.trim();
 
   return (
     <html
@@ -68,7 +70,7 @@ export default function RootLayout({
             />
             <script
               dangerouslySetInnerHTML={{
-                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');`,
+                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');${adsId ? `gtag('config','${adsId}');` : ""}`,
               }}
             />
           </>
