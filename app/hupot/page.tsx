@@ -2,26 +2,38 @@ import { client, queries } from "@/sanity/client";
 import TestimonialCard from "@/components/lectures/TestimonialCard";
 import GalleryGrid from "@/components/lectures/GalleryGrid";
 import ChuppahVideo from "@/components/ChuppahVideo";
-import { buildWeddingInquiryUrl } from "@/lib/whatsapp";
-import { Heart, Music, BookOpen, Clock, MapPin, GraduationCap } from "lucide-react";
+import ContactLink from "@/components/hupot/ContactLink";
+import LeadForm from "@/components/hupot/LeadForm";
+// כל הנוסחים של הדף בקובץ אחד, אפשר לערוך בלי לגעת בקוד. priceLine ריק = בלי מחיר
+import copy from "@/content/hupot.json";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "עריכת חופות | הרב רועי אמגר",
-  description:
-    "הרב רועי אמגר, רב נתניה — עורך חופות לדתיים, מסורתיים וחילונים. לא רק טקס — רגע של חיבור, קדושה, שמחה ואהבה. לתיאום: ישירות בוואטסאפ.",
+  title: { absolute: copy.metaTitle },
+  description: copy.metaDescription,
 };
 
 export const revalidate = 3600;
 
-const qualities = [
-  { icon: Heart, label: "חיבור אמיתי", desc: "לא רק טקס — רגע של קדושה, שמחה ואהבה" },
-  { icon: BookOpen, label: "הכנה מעמיקה", desc: "פגישת הכנה לפני החופה" },
-  { icon: Music, label: "אווירה מרגשת", desc: "טקס מרגש וסוחף" },
-  { icon: Clock, label: "מותאם אישית", desc: "מתאים לדתיים, מסורתיים וחילונים" },
-  { icon: MapPin, label: "כיסוי ארצי", desc: "מגיע לכל מקום בארץ" },
-  { icon: GraduationCap, label: "הדרכת חתנים", desc: "מדריך חתנים מוסמך" },
-];
+const PHONE_DISPLAY = "050-4305525";
+const WA_GREEN = "#128C4B";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: "עריכת חופות",
+  serviceType: "עריכת חופה וקידושין",
+  url: "https://www.haravroiamgar.com/hupot",
+  description: copy.metaDescription,
+  areaServed: ["נתניה", "השרון", "ישראל"],
+  provider: {
+    "@type": "Person",
+    name: "הרב רועי אמגר",
+    telephone: "+972504305525",
+    url: "https://www.haravroiamgar.com",
+    sameAs: ["https://www.mit4mit.co.il/biz/104567", "https://www.facebook.com/haravroiamgar", "https://www.instagram.com/harav_roi_amgar/"],
+  },
+};
 
 // המלצה פומבית מאתר "מתחתנים למען מתחתנים", בנוסח המקורי (שירות: 10/12/2026)
 const featuredReview = {
@@ -38,10 +50,12 @@ export default async function HupotPage() {
     client.fetch(queries.allWeddingTestimonials).catch(() => []),
   ]);
 
-  const weddingWhatsapp = buildWeddingInquiryUrl();
+  // הטופס מוצג רק כשהגיליון מחובר, כדי שלא תיכנס פנייה שאיש לא רואה
+  const formReady = Boolean(process.env.LEADS_WEBHOOK_URL && process.env.LEADS_SECRET);
 
   return (
     <div className="min-h-screen">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       {/* Hero */}
       <section
         className="py-16 md:py-24"
@@ -55,7 +69,7 @@ export default async function HupotPage() {
             className="inline-block text-xs font-semibold mb-4 tracking-wider"
             style={{ color: "var(--color-ochre)" }}
           >
-            ◆ עריכת חופות — הרב רועי אמגר
+            ◆ עריכת חופות, הרב רועי אמגר
           </div>
           <h1
             className="text-3xl md:text-5xl font-bold mb-4 leading-tight"
@@ -64,29 +78,24 @@ export default async function HupotPage() {
               color: "var(--color-bg-paper)",
             }}
           >
-            חופה מרגשת מותאמת אישית ובאווירה נעימה וצעירה
+            {copy.h1}
           </h1>
           <p className="text-white/80 text-lg md:text-xl max-w-2xl mx-auto mb-8 leading-relaxed">
-            הרב רועי אמגר מלווה זוגות מרישום הנישואים, עד החופה במאור פנים, בשמחה ובקדושה.
+            {copy.subtitle}
           </p>
+          {copy.priceLine && <p className="mb-8 text-lg font-semibold text-white">{copy.priceLine}</p>}
           <div className="flex flex-wrap gap-3 justify-center">
-            <a
-              href={weddingWhatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-lg px-6 py-3 font-semibold inline-flex items-center gap-2"
-              style={{ background: "#25D366", color: "white" }}
-            >
+            <ContactLink channel="whatsapp" className="rounded-lg px-6 py-3 font-semibold" style={{ background: WA_GREEN, color: "white" }}>
               לתיאום בוואטסאפ
-            </a>
+            </ContactLink>
+            <ContactLink channel="phone" label={`חיוג אל ${PHONE_DISPLAY}`} className="rounded-lg border border-white/60 px-6 py-3 font-semibold" style={{ color: "white" }}>
+              <span dir="ltr">{PHONE_DISPLAY}</span>
+            </ContactLink>
             {gallery.length > 0 && (
               <a
                 href="#gallery"
-                className="rounded-lg px-6 py-3 font-semibold border"
-                style={{
-                  borderColor: "var(--color-ochre)",
-                  color: "var(--color-ochre)",
-                }}
+                className="px-3 py-3 font-semibold underline"
+                style={{ color: "white" }}
               >
                 לתמונות ↓
               </a>
@@ -130,33 +139,48 @@ export default async function HupotPage() {
         </div>
       </section>
 
-      {/* למה לבחור */}
-      <section className="container py-12 md:py-16">
-        <h2
-          className="text-2xl md:text-3xl font-bold text-center mb-8"
-          style={{ color: "var(--color-navy)" }}
-        >
-          למה לבחור ברב רועי?
-        </h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          {qualities.map((q) => {
-            const Icon = q.icon;
-            return (
-              <div key={q.label} className="card p-4 text-center">
-                <Icon
-                  size={32}
-                  className="mx-auto mb-3"
-                  style={{ color: "var(--color-ochre)" }}
-                />
-                <div className="font-bold mb-1" style={{ color: "var(--color-navy)" }}>
-                  {q.label}
-                </div>
-                <div className="text-xs text-gray-600">{q.desc}</div>
-              </div>
-            );
-          })}
+      {/* ההתחייבויות */}
+      <section className="container py-10 md:py-14">
+        <div className="mx-auto grid max-w-4xl gap-8 md:grid-cols-3">
+          {copy.commitments.map((c) => (
+            <div key={c.title}>
+              <h2 className="mb-2 text-xl font-bold" style={{ color: "var(--color-navy)" }}>{c.title}</h2>
+              <p>{c.text}</p>
+            </div>
+          ))}
         </div>
       </section>
+
+      {/* איך זה עובד */}
+      <section className="py-12 md:py-16" style={{ background: "var(--color-bg-cream)" }}>
+        <div className="container mx-auto max-w-2xl">
+          <h2 className="mb-6 text-2xl font-bold md:text-3xl" style={{ color: "var(--color-navy)" }}>איך זה עובד</h2>
+          <ol className="space-y-5">
+            {copy.steps.map((step, i) => (
+              <li key={step.title} className="flex gap-4">
+                <span className="text-2xl font-bold leading-tight" style={{ color: "var(--color-ochre)" }}>{i + 1}</span>
+                <div>
+                  <h3 className="font-bold" style={{ color: "var(--color-navy)" }}>{step.title}</h3>
+                  <p>{step.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {formReady && (
+        <section id="form" className="container scroll-mt-20 py-12 md:py-16">
+          <div className="mx-auto max-w-xl">
+            <LeadForm
+              copy={{
+                title: copy.formTitle, text: copy.formText, button: copy.formButton,
+                thanksTitle: copy.thanksTitle, thanksText: copy.thanksText, privacy: copy.privacy,
+              }}
+            />
+          </div>
+        </section>
+      )}
 
       {/* גלריה */}
       {gallery.length > 0 && (
@@ -201,6 +225,21 @@ export default async function HupotPage() {
         </section>
       )}
 
+      {/* שאלות נפוצות */}
+      <section className="container py-12 md:py-16">
+        <div className="mx-auto max-w-2xl">
+          <h2 className="mb-6 text-2xl font-bold md:text-3xl" style={{ color: "var(--color-navy)" }}>שאלות שזוגות שואלים</h2>
+          <dl className="space-y-6">
+            {copy.faq.map((f) => (
+              <div key={f.q}>
+                <dt className="font-bold" style={{ color: "var(--color-navy)" }}>{f.q}</dt>
+                <dd>{f.a}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
       {/* CTA סופי */}
       <section
         className="py-16"
@@ -220,17 +259,15 @@ export default async function HupotPage() {
             רוצים שאערוך לכם את החופה?
           </h2>
           <p className="text-white/80 mb-6">
-            שלחו הודעה ואשמח לתאם פגישת היכרות
+            כתבו לי תאריך ומקום, ונקבע שיחה קצרה
           </p>
-          <a
-            href={weddingWhatsapp}
-            target="_blank"
-            rel="noopener noreferrer"
+          <ContactLink
+            channel="whatsapp"
             className="inline-block rounded-lg px-8 py-3.5 font-semibold text-lg"
-            style={{ background: "#25D366", color: "white" }}
+            style={{ background: WA_GREEN, color: "white" }}
           >
             לתיאום עריכת חופה ←
-          </a>
+          </ContactLink>
         </div>
       </section>
     </div>

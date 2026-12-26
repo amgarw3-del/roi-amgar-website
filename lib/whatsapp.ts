@@ -16,12 +16,13 @@ export function buildGeneralInquiryUrl(): string {
   return `https://wa.me/${PHONE}?text=${encodeURIComponent(text)}`;
 }
 
-export function buildWeddingInquiryUrl(): string {
+export function buildWeddingInquiryUrl(code?: string): string {
   const lines = [
     "שלום הרב רועי, שמענו עליך ומעוניינים שתערוך לנו את החופה.",
     "תאריך החתונה המתוכנן: ",
     "מקום האירוע: ",
     "אשמח לשמוע פרטים נוספים. תודה!",
-  ];
+    code ? `קוד פנייה: ${code}` : "",
+  ].filter(Boolean);
   return `https://wa.me/${PHONE}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
