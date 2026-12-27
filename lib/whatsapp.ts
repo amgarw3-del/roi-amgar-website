@@ -18,10 +18,9 @@ export function buildGeneralInquiryUrl(): string {
 
 export function buildWeddingInquiryUrl(code?: string): string {
   const lines = [
-    "שלום הרב רועי, שמענו עליך ומעוניינים שתערוך לנו את החופה.",
-    "תאריך החתונה המתוכנן: ",
-    "מקום האירוע: ",
-    "אשמח לשמוע פרטים נוספים. תודה!",
+    "שלום הרב רועי, ראינו את האתר שלך. אנחנו מתחתנים ורצינו לשמוע קצת איך זה עובד.",
+    "תאריך (אם כבר יש): ",
+    "מקום (אם כבר יש): ",
     code ? `קוד פנייה: ${code}` : "",
   ].filter(Boolean);
   return `https://wa.me/${PHONE}?text=${encodeURIComponent(lines.join("\n"))}`;
