@@ -25,7 +25,7 @@ const jsonLd = {
   serviceType: "עריכת חופה וקידושין",
   url: "https://www.haravroiamgar.com/hupot",
   description: copy.metaDescription,
-  areaServed: ["נתניה", "השרון", "ישראל"],
+  areaServed: "ישראל",
   provider: {
     "@type": "Person",
     name: "הרב רועי אמגר",
@@ -69,7 +69,7 @@ export default async function HupotPage() {
             className="inline-block text-xs font-semibold mb-4 tracking-wider"
             style={{ color: "var(--color-ochre)" }}
           >
-            ◆ עריכת חופות, הרב רועי אמגר
+            ◆ חופה שבונים יחד
           </div>
           <h1
             className="text-3xl md:text-5xl font-bold mb-4 leading-tight"
