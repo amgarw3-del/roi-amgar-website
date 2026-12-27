@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { getAttribution, track } from "@/lib/attribution";
 import ContactLink from "./ContactLink";
 
@@ -13,6 +13,10 @@ export default function LeadForm({ copy }: { copy: Copy }) {
 
   // שומר את המקור כבר בכניסה, גם אם הזוג יחזור מחר
   useEffect(() => { getAttribution(); }, []);
+
+  // הטופס מתכווץ אחרי השליחה והדף קופץ, ולכן מביאים את האישור למרכז המסך
+  const thanks = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (state === "done") thanks.current?.scrollIntoView({ block: "center" }); }, [state]);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -38,7 +42,7 @@ export default function LeadForm({ copy }: { copy: Copy }) {
 
   if (state === "done") {
     return (
-      <div role="status" className="card p-6 text-center">
+      <div ref={thanks} role="status" className="card p-6 text-center">
         <h2 className="mb-2 text-2xl font-bold" style={{ color: "var(--color-navy)" }}>{copy.thanksTitle}</h2>
         <p className="mb-5">{copy.thanksText}</p>
         <ContactLink channel="whatsapp" className="inline-block rounded-lg px-6 py-3 font-semibold" style={{ background: "#128C4B", color: "white" }}>
