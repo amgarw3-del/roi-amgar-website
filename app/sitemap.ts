@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { client } from "@/sanity/client";
+import { publishedGuides } from "@/lib/guides";
 
 const SITE = "https://www.haravroiamgar.com";
 export const revalidate = 86400;
@@ -26,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...STATIC_PATHS.map((p) => ({ url: `${SITE}${p}` })),
+    ...publishedGuides.map((g) => ({ url: `${SITE}/hupot/${g.slug}` })),
     ...items("/shiur", videos),
     ...items("/dvar-tora", divrei),
     ...items("/shaal", qna),

@@ -11,7 +11,7 @@ interface GalleryImage {
   caption?: string;
 }
 
-export default function GalleryGrid({ images }: { images: GalleryImage[] }) {
+export default function GalleryGrid({ images, fallbackAlt = "תמונה מהרצאה" }: { images: GalleryImage[]; fallbackAlt?: string }) {
   const [active, setActive] = useState<number | null>(null);
 
   if (images.length === 0) return null;
@@ -30,7 +30,7 @@ export default function GalleryGrid({ images }: { images: GalleryImage[] }) {
             >
               <Image
                 src={thumb}
-                alt={img.image.alt || img.caption || "תמונה מהרצאה"}
+                alt={img.image.alt || img.caption || fallbackAlt}
                 fill
                 sizes="(max-width: 768px) 50vw, 25vw"
                 className="object-cover transition-transform group-hover:scale-105"

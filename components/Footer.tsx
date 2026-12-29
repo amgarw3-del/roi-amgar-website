@@ -13,6 +13,7 @@ const content = [
   { href: "/shiurim", label: "שיעורים" },
   { href: "/dvar-tora", label: "דברי תורה" },
   { href: "/shaal", label: "שאל את הרב" },
+  { href: "/hupot", label: "רב לחתונה" },
   { href: "/about", label: "אודות" },
 ];
 

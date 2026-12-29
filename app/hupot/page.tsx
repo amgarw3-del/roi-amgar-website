@@ -6,11 +6,22 @@ import ContactLink from "@/components/hupot/ContactLink";
 import LeadForm from "@/components/hupot/LeadForm";
 // כל הנוסחים של הדף בקובץ אחד, אפשר לערוך בלי לגעת בקוד. priceLine ריק = בלי מחיר
 import copy from "@/content/hupot.json";
+import { publishedGuides } from "@/lib/guides";
+import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: { absolute: copy.metaTitle },
   description: copy.metaDescription,
+  openGraph: {
+    type: "website",
+    locale: "he_IL",
+    siteName: "הרב רועי אמגר",
+    title: copy.metaTitle,
+    description: copy.metaDescription,
+    url: "/hupot",
+    images: [{ url: "/images/hupot-og.jpg", width: 1200, height: 630, alt: "הרב רועי אמגר עורך חופה" }],
+  },
 };
 
 export const revalidate = 3600;
@@ -18,21 +29,37 @@ export const revalidate = 3600;
 const PHONE_DISPLAY = "050-4305525";
 const WA_GREEN = "#128C4B";
 
-const jsonLd = {
-  "@context": "https://schema.org",
+const serviceLd = {
   "@type": "Service",
   name: "עריכת חופות",
+  alternateName: ["רב לחתונה", "רב לחופה", "רב מחתן"],
   serviceType: "עריכת חופה וקידושין",
   url: "https://www.haravroiamgar.com/hupot",
   description: copy.metaDescription,
   areaServed: "ישראל",
   provider: {
     "@type": "Person",
+    "@id": "https://www.haravroiamgar.com/#rabbi",
     name: "הרב רועי אמגר",
+    jobTitle: "רב עורך חופות",
     telephone: "+972504305525",
     url: "https://www.haravroiamgar.com",
     sameAs: ["https://www.mit4mit.co.il/biz/104567", "https://www.facebook.com/haravroiamgar", "https://www.instagram.com/harav_roi_amgar/"],
   },
+};
+
+// השאלות זהות למה שמוצג בדף
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    serviceLd,
+    {
+      "@type": "FAQPage",
+      mainEntity: copy.faq.map((f) => ({
+        "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    },
+  ],
 };
 
 // המלצה פומבית מאתר "מתחתנים למען מתחתנים", בנוסח המקורי (שירות: 10/12/2026)
@@ -154,7 +181,7 @@ export default async function HupotPage() {
       {/* איך זה עובד */}
       <section className="py-12 md:py-16" style={{ background: "var(--color-bg-cream)" }}>
         <div className="container mx-auto max-w-2xl">
-          <h2 className="mb-6 text-2xl font-bold md:text-3xl" style={{ color: "var(--color-navy)" }}>איך זה עובד</h2>
+          <h2 className="mb-6 text-2xl font-bold md:text-3xl" style={{ color: "var(--color-navy)" }}>{copy.stepsTitle}</h2>
           <ol className="space-y-5">
             {copy.steps.map((step, i) => (
               <li key={step.title} className="flex gap-4">
@@ -191,7 +218,7 @@ export default async function HupotPage() {
           >
             רגעים מחופות בעבר
           </h2>
-          <GalleryGrid images={gallery} />
+          <GalleryGrid images={gallery} fallbackAlt="הרב רועי אמגר עורך חופה" />
         </section>
       )}
 
@@ -228,7 +255,7 @@ export default async function HupotPage() {
       {/* שאלות נפוצות */}
       <section className="container py-12 md:py-16">
         <div className="mx-auto max-w-2xl">
-          <h2 className="mb-6 text-2xl font-bold md:text-3xl" style={{ color: "var(--color-navy)" }}>שאלות שזוגות שואלים</h2>
+          <h2 className="mb-6 text-2xl font-bold md:text-3xl" style={{ color: "var(--color-navy)" }}>{copy.faqTitle}</h2>
           <dl className="space-y-6">
             {copy.faq.map((f) => (
               <div key={f.q}>
@@ -237,6 +264,13 @@ export default async function HupotPage() {
               </div>
             ))}
           </dl>
+          {publishedGuides.length > 0 && (
+            <ul className="mt-8 space-y-2">
+              {publishedGuides.map((g) => (
+                <li key={g.slug}><Link href={`/hupot/${g.slug}`} className="font-semibold underline">{g.title}</Link></li>
+              ))}
+            </ul>
+          )}
         </div>
       </section>
 
