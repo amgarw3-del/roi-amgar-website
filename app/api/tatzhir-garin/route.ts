@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import nodemailer from "nodemailer";
 import { allow } from "@/lib/leads";
 import { buildTatzhirPdf } from "@/lib/tatzhir/build-pdf";
 import { validIsraeliId } from "@/lib/tatzhir/validate";
@@ -7,8 +6,8 @@ import { validIsraeliId } from "@/lib/tatzhir/validate";
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
-// לאן נשלח התצהיר החתום. אפשר לשנות ב-Vercel דרך TATZHIR_TO_EMAIL.
-const DEFAULT_TO = "amgarw3@gmail.com";
+// התצהיר החתום עובר ל-Zapier (TATZHIR_WEBHOOK_URL ב-Vercel), שם הוא נשלח
+// מהג'ימייל המחובר ל-amgarw3@gmail.com. הכתובת לא נשמרת בקוד.
 
 const clean = (v: unknown, max: number) =>
   typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f<>]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "";
@@ -50,10 +49,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "נא לחתום בתיבת החתימה" }, { status: 400 });
   }
 
-  const user = process.env.GMAIL_USER?.trim();
-  const pass = process.env.GMAIL_APP_PASSWORD?.trim();
-  if (!user || !pass) {
-    console.error("tatzhir: mail not configured");
+  const hook = process.env.TATZHIR_WEBHOOK_URL?.trim();
+  if (!hook) {
+    console.error("tatzhir: webhook not configured");
     return NextResponse.json({ error: "הטופס עוד לא מחובר לשליחה. הפרטים לא נשלחו, אפשר לנסות שוב מאוחר יותר." }, { status: 503 });
   }
 
@@ -65,24 +63,20 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "לא הצלחנו להכין את הטופס. אפשר לנסות לחתום שוב." }, { status: 500 });
   }
 
-  const to = process.env.TATZHIR_TO_EMAIL?.trim() || DEFAULT_TO;
-  const safeName = name.replace(/[\\/:*?"|]+/g, "").trim();
-  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const safeName = name.replace(/[\\/:*?"|<>]+/g, "").trim();
   try {
-    const transporter = nodemailer.createTransport({ service: "gmail", auth: { user, pass } });
-    await transporter.sendMail({
-      from: `"תצהירי גרעין סיגלהיות" <${user}>`,
-      to,
-      subject: `תצהיר חבר גרעין 2027 חתום – ${safeName}`,
-      text: `${name} חתם/ה על תצהיר חבר גרעין משימתי 2027 בתאריך ${dateText}.\nהטופס החתום מצורף כ-PDF.`,
-      html: `<div dir="rtl" style="font-family:Arial,sans-serif;text-align:right;line-height:1.7">
-        <p><strong>${esc(name)}</strong> חתם/ה על תצהיר חבר גרעין משימתי 2027.</p>
-        <p>תאריך החתימה: ${dateText}</p>
-        <p>הטופס החתום מצורף כ-PDF.</p></div>`,
-      attachments: [
-        { filename: `תצהיר גרעין 2027 - ${safeName}.pdf`, content: Buffer.from(pdf), contentType: "application/pdf" },
-      ],
+    const res = await fetch(hook, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name,
+        date: dateText,
+        filename: `תצהיר גרעין 2027 - ${safeName}.pdf`,
+        pdfBase64: Buffer.from(pdf).toString("base64"),
+      }),
+      signal: AbortSignal.timeout(20_000),
     });
+    if (!res.ok) throw new Error(`hook ${res.status}`);
   } catch (e) {
     console.error("tatzhir: send failed", e instanceof Error ? e.name : "error");
     return NextResponse.json({ error: "הטופס לא נשלח בגלל תקלה. אפשר לנסות שוב בעוד דקה." }, { status: 502 });
