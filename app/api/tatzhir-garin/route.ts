@@ -35,11 +35,8 @@ export async function POST(req: NextRequest) {
   if (!idNumber) {
     return NextResponse.json({ error: "מספר תעודת הזהות לא תקין. כדאי לבדוק שוב את הספרות." }, { status: 400 });
   }
-  const date = clean(body.date, 10) || israelToday();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-    return NextResponse.json({ error: "התאריך לא תקין" }, { status: 400 });
-  }
-  const [y, m, d] = date.split("-");
+  // תאריך החתימה נקבע בשרת לפי היום בישראל, ולא לפי מה שנשלח מהדפדפן
+  const [y, m, d] = israelToday().split("-");
   const dateText = `${d}/${m}/${y}`;
 
   const sig = typeof body.signature === "string" ? body.signature : "";
