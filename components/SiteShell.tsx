@@ -13,7 +13,8 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isAdmin = pathname.startsWith("/admin");
 
-  if (isAdmin) {
+  // דף החתימה על התצהיר נקי מתפריטים וחלונות קופצים
+  if (isAdmin || pathname.startsWith("/tatzhir")) {
     return <>{children}</>;
   }
 

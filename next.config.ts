@@ -46,6 +46,11 @@ const nextConfig: NextConfig = {
   // Sanity Studio uses its own React internally — prevent bundling conflicts
   serverExternalPackages: ["sanity", "@sanity/ui", "@sanity/vision", "sharp", "opentype.js"],
 
+  // הטופס המקורי והגופן שהתצהיר נבנה מהם
+  outputFileTracingIncludes: {
+    "/api/tatzhir-garin": ["./lib/tatzhir/assets/**/*"],
+  },
+
   // קישור קצר לשיתוף: haravroiamgar.com/w פותח צ'אט וואטסאפ עם הרב
   async redirects() {
     return [
